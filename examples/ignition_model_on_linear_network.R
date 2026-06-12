@@ -8,33 +8,33 @@ library(viridisLite)
 
 start <- Sys.time()
 
-# 1) Read linear network
-L <- readRDS('analysis_data/infrastructure_data/sonoma_linear_network_eps_005.rds')
+### 1) Read linear network
+L <- readRDS('../analysis_data/infrastructure_data/sonoma_linear_network_eps_005.rds')
 
-# 2) Read data
-pge_ign = st_read('analysis_data/ignition_data/sonoma_pge_ignitions.shp')
+### 2) Read data
+pge_ign = st_read('../analysis_data/ignition_data/sonoma_pge_ignitions.shp')
 
-# Sonoma County boundry 
-region_boundary <- st_read('analysis_data/county_boundary/BND_CNTY_land.shp')
-# Inspect the geometry type
+### Sonoma County boundry 
+region_boundary <- st_read('../analysis_data/county_boundary/BND_CNTY_land.shp')
+### Inspect the geometry type
 st_geometry_type(region_boundary)
 county_window <- as.owin(region_boundary)
 W <- county_window
 
-# Removing duplicates based on latitude and longitude
+### Removing duplicates based on latitude and longitude
 pge_ign$X <- st_coordinates(pge_ign)[,1]  # X (Longitude)
 pge_ign$Y <- st_coordinates(pge_ign)[,2] 
 ignitions_unique <- pge_ign[!duplicated(pge_ign[c("X", "Y")]),]
 ign_coordinates <- st_coordinates(ignitions_unique)
-# Separate X and Y coordinates
+### Separate X and Y coordinates
 x_ign <- ign_coordinates[, "X"]
 y_ign <- ign_coordinates[, "Y"]
 
-# 3) Create point pattern along the network
+### 3) Create point pattern along the network
 ignitions_lpp_unmarked <- lpp(ppp(x_ign, y_ign, window = county_window), L)
 
 
-# 4) Function to make raster files into im objects. Provided by: Adrian Baddeley
+### 4) Function to make raster files into im objects. Provided by: Adrian Baddeley
 raster2im <- function(X) {
   r <- raster::res(X)
   orig <- sp::bbox(X)[, 1] + 0.5 * r
@@ -46,26 +46,27 @@ raster2im <- function(X) {
                            xcol = xx, yrow = yy))
 }
 
-# 5) Read spatial covariates
+### 5) Read spatial covariates
 
-# Voltage covariate function as linfun
+### Voltage covariate function as linfun
 voltages <- marks(L)
 voltages <- as.numeric(unlist(voltages))
 f <- function(x,y,seg,tp) {voltages[seg]}
 voltage <- linfun(f, L)
 
-# Canopy stand height covariate function as linim
-r_ch_st <- raster::raster('analysis_data/spatial_covariates/canopy_stand_height_2226_feet.tif')
+### Canopy stand height covariate function as linim
+r_ch_st <- raster::raster('../analysis_data/spatial_covariates/canopy_stand_height_2226_feet.tif')
 r_crop <- raster::crop(r_ch_st,raster::extent(W$xrange[1], W$xrange[2], W$yrange[1], W$yrange[2]))
 m_ch <- raster2im(r_crop)
 linim_canopy_height <- as.linim(m_ch, L=L, eps = 16)
 
-# 6) Fit Linear Poisson Point Process Model
+### 6) Fit Linear Poisson Point Process Model
+### The outputs of this model are in units of feet because of the CRS used
 fit <- lppm(ignitions_lpp_unmarked ~ voltage + linim_canopy_height, eps=2000, nd=NULL)
 print(summary(fit))
 
 
-# 7) Plot intensity map
+### 7) Plot intensity map
 lambda <- predict(fit, dimyx = 800)
 
 plot_intensity_logmap_linear_legend <- function(lambda, file, title) {
@@ -123,49 +124,50 @@ plot_intensity_logmap_linear_legend(
   "Fitted intensity")
 
 
-# 8) Check residuals
+### 8) Check residuals
 
 r2 <- residuals(fit, type = "raw")
 print(r2)
 print(integral(r2, W))
 
 
-# LURKING PLOTS: Residual of covariates
+### LURKING PLOTS: Residual of covariates
 
-# CANOPY STAND HEIGHT
-png("lppm_lurking_plot_csh.png", width = 2400, height = 1800, res = 300, type = "cairo")
-par(mar = c(4.5, 4.8, 2.2, 1.2), mgp = c(2.7, 0.8, 0), las = 1, cex.axis = 1.05, cex.lab = 1.15, cex.main = 1.15)
-plot(lurking(fit_2, linim_canopy_height, type='raw', cumulative = TRUE, envelope=FALSE),
+### CANOPY STAND HEIGHT
+### Uncomment and input path to save plots as png
+#png("lppm_lurking_plot_csh.png", width = 2400, height = 1800, res = 300, type = "cairo")
+#par(mar = c(4.5, 4.8, 2.2, 1.2), mgp = c(2.7, 0.8, 0), las = 1, cex.axis = 1.05, cex.lab = 1.15, cex.main = 1.15)
+plot(lurking(fit, linim_canopy_height, type='raw', cumulative = TRUE, envelope=FALSE),
      xlab = "Canopy Stand Height [ft]",
      ylab = "Cumulative residual",
      lwd = 2)
 abline(h = 0, lty = 2, lwd = 1)
-dev.off()
+#dev.off()
 
 
-png("lppm_lurking_plot_volt.png", width = 2400, height = 1800, res = 300, type = "cairo")
-par(mar = c(4.5, 4.8, 2.2, 1.2), mgp = c(2.7, 0.8, 0), las = 1, cex.axis = 1.05, cex.lab = 1.15, cex.main = 1.15)
-plot(lurking(fit_2, expression(voltage), type='raw', cumulative = TRUE, envelope=FALSE),
+#png("lppm_lurking_plot_volt.png", width = 2400, height = 1800, res = 300, type = "cairo")
+#par(mar = c(4.5, 4.8, 2.2, 1.2), mgp = c(2.7, 0.8, 0), las = 1, cex.axis = 1.05, cex.lab = 1.15, cex.main = 1.15)
+plot(lurking(fit, expression(voltage), type='raw', cumulative = TRUE, envelope=FALSE),
      xlab = "Voltage [kV]",
      ylab = "Cumulative residual",
      lwd = 2)
 abline(h = 0, lty = 2, lwd = 1)
-dev.off()
+#dev.off()
 
-# 9) Simulate ignitions along the linear network
+### 9) Simulate ignitions along the linear network
 
-sims <- simulate(fit_2, nsim = 6, drop = FALSE)
+sims <- simulate(fit, nsim = 10, drop = FALSE)
 
 for (i in seq_along(sims)) {
   sim <- sims[[i]]
   coords_i <- as.data.frame(coords(sim))
-  lambda_i <- predict(fit_2, locations = coords_i)
+  lambda_i <- predict(fit, locations = coords_i)
   
   combined_df <- cbind(coords_i, lambda = lambda_i)
   
   write.csv(
     combined_df,
-    paste0("pge_simulations_", i, ".csv"),
+    paste0("../analysis_data/simulated_data/pui_sims_", i, ".csv"),
     row.names = FALSE
   )
 }
