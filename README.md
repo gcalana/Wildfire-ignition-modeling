@@ -18,7 +18,7 @@ The scripts in this repository require Python 3.12 and R 4.2 to run. The depende
 
 ### 
 
-We recommend using a virtual environment to manage the project’s dependencies in Python. Run the following commands from a terminal opened in the repository directory to create and activate the virtual environment:
+We recommend using a virtual environment to manage the project’s dependencies in Python. After cloning the repository run the following commands from a terminal opened in the repository directory to create and activate the virtual environment:
 
 `python3.12 -m venv ign_env`
 
@@ -26,7 +26,7 @@ We recommend using a virtual environment to manage the project’s dependencies 
 
 After activating the virtual environment, install the required dependencies by running:
 
-`ign_env/bin/python` -m pip install -r requirements.txt
+`ign_env/bin/python -m pip install -r requirements.txt`
 
 We recommend installing the R packages and their dependencies by running:
 
