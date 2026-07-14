@@ -10,6 +10,10 @@ start <- Sys.time()
 ### 1) Read data
 back_ign = st_read("../analysis_data/ignition_data/background_igns_since_1998.shp")
 
+### Uncomment this if you want analysis in units of meter
+crs_meters <- "EPSG:26942"
+back_ign <- st_transform(back_ign, crs_meters)
+
 ### Removing duplicates based on latitude and longitude
 back_ign$X <- st_coordinates(back_ign)[,1]  # X (Longitude)
 back_ign$Y <- st_coordinates(back_ign)[,2] 
@@ -21,6 +25,10 @@ y_ign <- ign_coordinates[, "Y"]
 
 ### Sonoma County boundry 
 region_boundary <- st_read('../analysis_data/county_boundary/BND_CNTY_land.shp')
+
+### Uncomment this if you want analysis in units of meter
+region_boundary <- st_transform(region_boundary, crs_meters)
+
 # Inspect the geometry type
 st_geometry_type(region_boundary)
 county_window <- as.owin(region_boundary)
@@ -29,12 +37,30 @@ W <- county_window
 ### Fuel type data
 r_fuel <-raster::raster("../analysis_data/spatial_covariates/fuel_grouped_2226.tif")
 
+# Only do this when you know the raster is actually EPSG:2226
+if (is.na(raster::crs(r_fuel))) {
+  raster::crs(r_fuel) <- st_crs(2226)$wkt
+}
+
+
+### Uncomment this if you want analysis in units of meter
+r_fuel_m <- raster::projectRaster(
+  r_fuel,
+  crs = sf::st_crs(crs_meters)$wkt,
+  method = "ngb"
+)
+
 ### 2) Create point pattern in space
 ignitions_pp <- ppp(x_ign, y_ign, window = county_window)
 
 ### eps = 2000 means dummy points will be spaced 2000 ft in x and y direction
 ### Units come from the crs. Make sure all the data is the same CRS to track units
-Q <- quadscheme(data = ignitions_pp, method = "grid", eps = 2000)
+
+### Uncomment this if you want analysis in units of feet
+#Q <- quadscheme(data = ignitions_pp, method = "grid", eps = 2000)
+
+### Uncomment this if you want analysis in units of meter
+Q <- quadscheme(data = ignitions_pp, method = "grid", eps = 609.6)
 
 ### 3) Function to make raster files into im objects. Provided by: Adrian Baddeley
 raster2im <- function(X) {
@@ -49,7 +75,11 @@ raster2im <- function(X) {
 }
 
 ### Now convert to im
-m_fuel <- raster2im(r_fuel)
+### Uncomment this if you want analysis in units of feet
+#m_fuel <- raster2im(r_fuel)
+
+### Uncomment this if you want analysis in units of meter
+m_fuel <- raster2im(r_fuel_m)
 ### Make fuel a categorical covariate with the baseline fuel = grass
 ### Fuel code labels:
 ### 90: Non-burnable
@@ -65,7 +95,7 @@ fuel_levels <- c(100, setdiff(fuel_levels, 100))
 fuel_cat_covariate <- eval.im(factor(m_fuel, levels = fuel_levels))
 
 ### 4) Fit Poisson Point Process Model
-### The outputs of this model are in units of feet because of the CRS used
+### The outputs of this model are in units of the CRS used
 fit <- ppm(Q ~ fuel_cat_covariate)
 print(summary(fit))
 
@@ -86,8 +116,17 @@ print(res_1)
 ### Uncomment and input file path to save image
 #png("ppm_raw_residuals_test_f_1.png", width = 2400, height = 2000, res = 300, type = "cairo")
 #par(mar = c(1, 1, 2.5, 6.5), xaxs = "i", yaxs = "i")
-plot(Smooth(res_1), main = "Raw residuals", box = FALSE, axes = TRUE, xaxt = "n", yaxt = "n", xlab = "", ylab = "",
-ann = TRUE, cex = 0.45, pch = 16, ribargs = list(las = 1, cex.axis = 1.0,  at = c(-1.5e-8, -1e-8, -5e-9, 0, 5e-9, 1e-8, 1.5e-8)))
+plot(Smooth(res_1), 
+     main = "Raw residuals", 
+     box = FALSE, 
+     axes = TRUE, 
+     xaxt = "n", 
+     yaxt = "n", 
+     xlab = "", 
+     ylab = "",
+     ann = TRUE, 
+     cex = 0.45, 
+     pch = 16)
 plot(ignitions_pp, add=TRUE)
 legend(
  "bottomleft",

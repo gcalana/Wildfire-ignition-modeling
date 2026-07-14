@@ -9,13 +9,22 @@ library(viridisLite)
 start <- Sys.time()
 
 ### 1) Read linear network
-L <- readRDS('../analysis_data/infrastructure_data/sonoma_linear_network_eps_005.rds')
+## Use this linear network if working in feets
+#L <- readRDS('../analysis_data/infrastructure_data/sonoma_linear_network_eps_005.rds')
+
+## Use this linear network if working in SI units
+L <- readRDS('../analysis_data/infrastructure_data/sonoma_linear_network_eps_001524_m.rds')
 
 ### 2) Read data
 pge_ign = st_read('../analysis_data/ignition_data/sonoma_pge_ignitions.shp')
 
 ### Sonoma County boundry 
 region_boundary <- st_read('../analysis_data/county_boundary/BND_CNTY_land.shp')
+
+### Uncomment these if you want to work in SI units
+pge_ign <- st_transform(pge_ign, st_crs("EPSG:26942"))
+region_boundary <- st_transform(region_boundary, st_crs("EPSG:26942"))
+
 ### Inspect the geometry type
 st_geometry_type(region_boundary)
 county_window <- as.owin(region_boundary)
@@ -48,21 +57,41 @@ raster2im <- function(X) {
 
 ### 5) Read spatial covariates
 
-### Voltage covariate function as linfun
+### Voltage covariate function as linfun (Already in SI units)
 voltages <- marks(L)
 voltages <- as.numeric(unlist(voltages))
 f <- function(x,y,seg,tp) {voltages[seg]}
 voltage <- linfun(f, L)
 
 ### Canopy stand height covariate function as linim
-r_ch_st <- raster::raster('../analysis_data/spatial_covariates/canopy_stand_height_2226_feet.tif')
-r_crop <- raster::crop(r_ch_st,raster::extent(W$xrange[1], W$xrange[2], W$yrange[1], W$yrange[2]))
+r_ch_st_ft <- raster::raster('../analysis_data/spatial_covariates/canopy_stand_height_2226_feet.tif')
+
+### Uncomment this if you want to work on SI units
+r_ch_st_m_crs <- raster::projectRaster(
+  r_ch_st_ft,
+  crs = sp::CRS(SRS_string = "EPSG:26942"),
+  method = "bilinear"
+)
+ftUS_to_m <- 1200 / 3937
+r_ch_st_m <- r_ch_st_m_crs * ftUS_to_m
+
+r_crop <- raster::crop(r_ch_st_m,
+  raster::extent(W$xrange[1], W$xrange[2], W$yrange[1], W$yrange[2]))
+
 m_ch <- raster2im(r_crop)
-linim_canopy_height <- as.linim(m_ch, L=L, eps = 16)
+
+linim_canopy_height_m <- as.linim(m_ch, L = L, eps = 4.877)
+
+#r_crop <- raster::crop(r_ch_st,raster::extent(W$xrange[1], W$xrange[2], W$yrange[1], W$yrange[2]))
+#m_ch <- raster2im(r_crop)
+#linim_canopy_height <- as.linim(m_ch, L=L, eps = 16)
 
 ### 6) Fit Linear Poisson Point Process Model
+### The outputs of this model are in meters
+fit <- lppm(ignitions_lpp_unmarked ~ voltage + linim_canopy_height_m, eps = 609.6,nd = NULL)
+
 ### The outputs of this model are in units of feet because of the CRS used
-fit <- lppm(ignitions_lpp_unmarked ~ voltage + linim_canopy_height, eps=2000, nd=NULL)
+#fit <- lppm(ignitions_lpp_unmarked ~ voltage + linim_canopy_height, eps=2000, nd=NULL)
 print(summary(fit))
 
 
@@ -138,7 +167,7 @@ print(integral(r2, W))
 #png("lppm_lurking_plot_csh.png", width = 2400, height = 1800, res = 300, type = "cairo")
 #par(mar = c(4.5, 4.8, 2.2, 1.2), mgp = c(2.7, 0.8, 0), las = 1, cex.axis = 1.05, cex.lab = 1.15, cex.main = 1.15)
 plot(lurking(fit, linim_canopy_height, type='raw', cumulative = TRUE, envelope=FALSE),
-     xlab = "Canopy Stand Height [ft]",
+     xlab = "Canopy Stand Height", ## Verify units
      ylab = "Cumulative residual",
      lwd = 2)
 abline(h = 0, lty = 2, lwd = 1)
