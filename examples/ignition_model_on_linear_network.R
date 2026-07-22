@@ -66,12 +66,18 @@ voltage <- linfun(f, L)
 ### Canopy stand height covariate function as linim
 r_ch_st_ft <- raster::raster('../analysis_data/spatial_covariates/canopy_stand_height_2226_feet.tif')
 
+# Only do this when you know the raster is actually EPSG:2226
+if (is.na(raster::crs(r_ch_st_ft))) {
+  raster::crs(r_ch_st_ft) <- st_crs(2226)$wkt
+}
+
 ### Uncomment this if you want to work on SI units
 r_ch_st_m_crs <- raster::projectRaster(
   r_ch_st_ft,
   crs = sp::CRS(SRS_string = "EPSG:26942"),
   method = "bilinear"
 )
+
 ftUS_to_m <- 1200 / 3937
 r_ch_st_m <- r_ch_st_m_crs * ftUS_to_m
 

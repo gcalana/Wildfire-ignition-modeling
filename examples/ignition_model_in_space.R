@@ -50,6 +50,19 @@ r_fuel_m <- raster::projectRaster(
   method = "ngb"
 )
 
+## Road distance data
+road_distance <- readRDS("/Users/gabrielacalana/Desktop/Project_1/Roads_data/Road_distance_objects_for_spatstats/major_road_dist_fine_res_10_m.rds")
+
+#### TESTING: 2000, 1000, 500, ... 15
+#road_lt_2000 <- eval.im(road_distance < 2000)
+#road_lt_1000 <- eval.im(road_distance < 1000)
+#road_lt_500 <- eval.im(road_distance < 500)
+#road_lt_250 <- eval.im(road_distance < 250)
+#road_lt_125 <- eval.im(road_distance < 125)
+#road_lt_60 <- eval.im(road_distance < 60)
+#road_lt_30 <- eval.im(road_distance < 30)
+#road_lt_15 <- eval.im(road_distance < 15)
+
 ### 2) Create point pattern in space
 ignitions_pp <- ppp(x_ign, y_ign, window = county_window)
 
