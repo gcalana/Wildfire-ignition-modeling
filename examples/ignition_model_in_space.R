@@ -42,7 +42,6 @@ if (is.na(raster::crs(r_fuel))) {
   raster::crs(r_fuel) <- st_crs(2226)$wkt
 }
 
-
 ### Uncomment this if you want analysis in units of meter
 r_fuel_m <- raster::projectRaster(
   r_fuel,
@@ -51,20 +50,14 @@ r_fuel_m <- raster::projectRaster(
 )
 
 ## Road distance data
-road_distance <- readRDS("/Users/gabrielacalana/Desktop/Project_1/Roads_data/Road_distance_objects_for_spatstats/major_road_dist_fine_res_10_m.rds")
-
-#### TESTING: 2000, 1000, 500, ... 15
-#road_lt_2000 <- eval.im(road_distance < 2000)
-#road_lt_1000 <- eval.im(road_distance < 1000)
-#road_lt_500 <- eval.im(road_distance < 500)
-#road_lt_250 <- eval.im(road_distance < 250)
-#road_lt_125 <- eval.im(road_distance < 125)
-#road_lt_60 <- eval.im(road_distance < 60)
-#road_lt_30 <- eval.im(road_distance < 30)
-#road_lt_15 <- eval.im(road_distance < 15)
+road_distance <- readRDS("../analysis_data/spatial_covariates/major_road_dist_fine_res_10_m.rds")
+road_lt_30 <- eval.im(road_distance < 30)
 
 ### 2) Create point pattern in space
 ignitions_pp <- ppp(x_ign, y_ign, window = county_window)
+plot(road_lt_30)
+plot(ignitions_pp, add=TRUE, pch=16, cex=0.5)
+
 
 ### eps = 2000 means dummy points will be spaced 2000 ft in x and y direction
 ### Units come from the crs. Make sure all the data is the same CRS to track units
@@ -109,11 +102,12 @@ fuel_cat_covariate <- eval.im(factor(m_fuel, levels = fuel_levels))
 
 ### 4) Fit Poisson Point Process Model
 ### The outputs of this model are in units of the CRS used
-fit <- ppm(Q ~ fuel_cat_covariate)
+fit <- ppm(Q ~  fuel_cat_covariate + road_lt_30)
 print(summary(fit))
 
+
 ### 5) Plot intensity map
-lambda <- predict(fit, dimyx=100)
+lambda <- predict(fit, dimyx=3000)
 plot(lambda , col = viridis(256), ribbon = TRUE, main = "Intensity map", box = FALSE,
   axes = TRUE,      # keep legend tick labels
   xaxt = "n",       # remove x-axis labels
@@ -121,7 +115,11 @@ plot(lambda , col = viridis(256), ribbon = TRUE, main = "Intensity map", box = F
   xlab = "",
   ylab = "",
   ribargs = list(las = 1, cex.axis = 1.0))
-  
+
+
+sigma0 <- bw.ppl(ignitions_pp)  
+plot(sigma0)
+sigma1 <- bw.diggle(ignitions_pp)
 
 ### 6) Check the residual map
 res_1 <- residuals(fit, type = "raw")
@@ -129,7 +127,7 @@ print(res_1)
 ### Uncomment and input file path to save image
 #png("ppm_raw_residuals_test_f_1.png", width = 2400, height = 2000, res = 300, type = "cairo")
 #par(mar = c(1, 1, 2.5, 6.5), xaxs = "i", yaxs = "i")
-plot(Smooth(res_1), 
+plot(Smooth(res_1, sigma = 974, dimyx = 3000), 
      main = "Raw residuals", 
      box = FALSE, 
      axes = TRUE, 
@@ -153,6 +151,12 @@ print(integral(res_1, county_window))
 
 ### 7) Simulate ignitions in space
 sims <- simulate(fit, nsim = 5, drop = FALSE)
+
+
+plot(road_lt_30, add=TRUE)
+plot(sims[[2]], pch=16, cex=1, add=TRUE)
+
+plot(sims[[2]], pch=16, cex=1)
 
 for (i in seq_along(sims)) {
   sim <- sims[[i]]

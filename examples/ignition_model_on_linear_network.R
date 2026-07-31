@@ -16,9 +16,11 @@ start <- Sys.time()
 L <- readRDS('../analysis_data/infrastructure_data/sonoma_linear_network_eps_001524_m.rds')
 
 ### 2) Read data
+### Original EPSG: 2226 (units of USFt)
 pge_ign = st_read('../analysis_data/ignition_data/sonoma_pge_ignitions.shp')
 
 ### Sonoma County boundry 
+### Original EPSG: 2226 (units of USFt)
 region_boundary <- st_read('../analysis_data/county_boundary/BND_CNTY_land.shp')
 
 ### Uncomment these if you want to work in SI units
@@ -41,7 +43,6 @@ y_ign <- ign_coordinates[, "Y"]
 
 ### 3) Create point pattern along the network
 ignitions_lpp_unmarked <- lpp(ppp(x_ign, y_ign, window = county_window), L)
-
 
 ### 4) Function to make raster files into im objects. Provided by: Adrian Baddeley
 raster2im <- function(X) {
@@ -86,8 +87,9 @@ r_crop <- raster::crop(r_ch_st_m,
 
 m_ch <- raster2im(r_crop)
 
-linim_canopy_height_m <- as.linim(m_ch, L = L, eps = 4.877)
+linim_canopy_height_m <- as.linim(m_ch, L = L, eps = 4.877) # Requires a lot of memory
 
+### COMMENT STEPS ABOVE AND UNCOMMENT THESE IF YOU WANT TO WORK IN FT
 #r_crop <- raster::crop(r_ch_st,raster::extent(W$xrange[1], W$xrange[2], W$yrange[1], W$yrange[2]))
 #m_ch <- raster2im(r_crop)
 #linim_canopy_height <- as.linim(m_ch, L=L, eps = 16)
@@ -102,62 +104,40 @@ print(summary(fit))
 
 
 ### 7) Plot intensity map
-lambda <- predict(fit, dimyx = 800)
+lambda <- predict(fit, dimyx = 600)
+log_lambda <- log(predict(fit, dimyx = 600))
 
-plot_intensity_logmap_linear_legend <- function(lambda, file, title) {
-  zlog <- log(lambda)
-  
-  # Original positive intensity range
-  lambda_vals <- as.vector(lambda)
-  lambda_vals <- lambda_vals[is.finite(lambda_vals) & lambda_vals > 0]
-  
-  r <- range(lambda_vals)
-  zr <- log(r)
-  
-  # Nice linear tick labels
-  lin_ticks <- pretty(r, n = 6)
-  lin_ticks <- lin_ticks[lin_ticks > 0 & lin_ticks >= r[1] & lin_ticks <= r[2]]
-  
-  log_ticks <- log(lin_ticks)
-  
-  # Nudge only the displayed tick positions inward,
-  # not the actual colour scale.
-  tick_pad <- 0.015 * diff(zr)
-  
-  log_ticks_plot <- pmin(pmax(log_ticks, zr[1] + tick_pad), zr[2] - tick_pad)
-  
+plot_intensity <- function(x, file, title) {
   png(file, width = 2400, height = 2000, res = 300, type = "cairo")
-  par(mar = c(1, 1, 2.5, 7), xaxs = "i", yaxs = "i")
   
-  plot(
-    zlog,
-    zlim = zr,
+  par(mar = c(1, 1, 2.5, 6), xaxs = "i", yaxs = "i")
+  
+  plot(x,
     col = viridis(256),
     ribbon = TRUE,
     main = title,
     box = FALSE,
-    axes = TRUE,
-    xaxt = "n",
-    yaxt = "n",
-    
+    axes = TRUE,      # keep legend tick labels
+    xaxt = "n",       # remove x-axis labels
+    yaxt = "n",       # remove y-axis labels
     xlab = "",
     ylab = "",
     ribargs = list(
-      at = log_ticks_plot,
-      labels = signif(lin_ticks, 3),
       las = 1,
-      cex.axis = 0.9
-    )
-  )
+      cex.axis = 1.0
+    ))
   
+  plot(
+    st_geometry(region_boundary),
+    add = TRUE,
+    border = "black",
+    lwd = 1.5
+  )
   dev.off()
 }
 
-plot_intensity_logmap_linear_legend(
-  lambda,
-  "lppm_fitted_logmap_linear_legend.png",
-  "Fitted intensity")
-
+plot_intensity(lambda, "lppm_fitted.png","Fitted intensity")
+plot_intensity(log_lambda,"lppm_fitted_log_intensity_map_600_meter.png","Log fitted intensity")
 
 ### 8) Check residuals
 
@@ -172,8 +152,8 @@ print(integral(r2, W))
 ### Uncomment and input path to save plots as png
 #png("lppm_lurking_plot_csh.png", width = 2400, height = 1800, res = 300, type = "cairo")
 #par(mar = c(4.5, 4.8, 2.2, 1.2), mgp = c(2.7, 0.8, 0), las = 1, cex.axis = 1.05, cex.lab = 1.15, cex.main = 1.15)
-plot(lurking(fit, linim_canopy_height, type='raw', cumulative = TRUE, envelope=FALSE),
-     xlab = "Canopy Stand Height", ## Verify units
+plot(lurking(fit, linim_canopy_height_m, type='raw', cumulative = TRUE, envelope=FALSE),
+     xlab = "Canopy Stand Height [m]", ## Verify units
      ylab = "Cumulative residual",
      lwd = 2)
 abline(h = 0, lty = 2, lwd = 1)
