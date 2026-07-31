@@ -8,7 +8,10 @@ This repository is organized into several folders:
 
 1. `linear_network`: Contains a script that generates a linear network from spatial data of power-line systems as a linnet object for spatial Point Process Analysis using the R package spatstats. 
 2. `examples`: Contains example scripts to do a spatial Poisson Point Process analysis of wildfire ignitions across a linear network or space, as well as a Poisson Regression example of ignition days. These scripts also provide examples on how to simulate potential ignitions in space and time.
-3. `analysis_data`: Contains all the data used in the `examples` folder. All of this data is from Sonoma County, the case study used to calibrate the model in the paper. 
+3. `analysis_data`: Contains all the data used in the `examples` folder. All of this data is from Sonoma County, the case study used to calibrate the model in the paper.
+4. `analysis_plots`: Contains the code for some of the figures show in the paper.
+5. `road_distance_raster`: Contains the code used to create the road distance raster file.
+6. `space_time_independence_check` : Contains the code used to check the space and time independence assumption.
 
 ## Installation
 
