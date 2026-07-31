@@ -58,9 +58,6 @@ The complete analysis follows the sequential workflow:
 - Run `ign_sim_couple_space time.ipynb` notebook.
 
 
-## License
-?
-
 ## Citation
 
 If you use this work, please cite:
