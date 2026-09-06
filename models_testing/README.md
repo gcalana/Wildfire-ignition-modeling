@@ -1,6 +1,6 @@
 # Description
 
-This folder contains two R scripts that peform the Poisson Point Process analysis in space and across the linear network. It also has the jupyter notebook that analyzes ignitiond days and generates a Negative Binomial model to represent the temporal aspect of this wildfire ignition model. Lastly, it provides a coupling jupyter notebook that combines the spatial and temporal simulations of wildfire ignitions to provide a complete model.
+This folder contains the scripts that compare all models shown in Tables A1, A2, and A3 as well as the scripts that compute the K-inhomogeneous and Pair Correlation Functions to test the Poisson Point Process assumption.  
 
 
 
