@@ -9,10 +9,7 @@ library(viridisLite)
 start <- Sys.time()
 
 ### 1) Read linear network
-## Use this linear network if working in feets
-#L <- readRDS('../analysis_data/infrastructure_data/sonoma_linear_network_eps_005.rds')
-
-## Use this linear network if working in SI units
+## This linear network is in SI units
 L <- readRDS('../analysis_data/infrastructure_data/sonoma_linear_network_eps_001524_m.rds')
 
 ### 2) Read data
@@ -68,16 +65,12 @@ voltage <- linfun(f, L)
 r_ch_st_ft <- raster::raster('../analysis_data/spatial_covariates/canopy_stand_height_2226_feet.tif')
 
 # Only do this when you know the raster is actually EPSG:2226
-if (is.na(raster::crs(r_ch_st_ft))) {
-  raster::crs(r_ch_st_ft) <- st_crs(2226)$wkt
-}
+if (is.na(raster::crs(r_ch_st_ft))) {raster::crs(r_ch_st_ft) <- st_crs(2226)$wkt}
 
 ### Uncomment this if you want to work on SI units
-r_ch_st_m_crs <- raster::projectRaster(
-  r_ch_st_ft,
+r_ch_st_m_crs <- raster::projectRaster(r_ch_st_ft,
   crs = sp::CRS(SRS_string = "EPSG:26942"),
-  method = "bilinear"
-)
+  method = "bilinear")
 
 ftUS_to_m <- 1200 / 3937
 r_ch_st_m <- r_ch_st_m_crs * ftUS_to_m
@@ -89,17 +82,10 @@ m_ch <- raster2im(r_crop)
 
 linim_canopy_height_m <- as.linim(m_ch, L = L, eps = 4.877) # Requires a lot of memory
 
-### COMMENT STEPS ABOVE AND UNCOMMENT THESE IF YOU WANT TO WORK IN FT
-#r_crop <- raster::crop(r_ch_st,raster::extent(W$xrange[1], W$xrange[2], W$yrange[1], W$yrange[2]))
-#m_ch <- raster2im(r_crop)
-#linim_canopy_height <- as.linim(m_ch, L=L, eps = 16)
 
 ### 6) Fit Linear Poisson Point Process Model
 ### The outputs of this model are in meters
 fit <- lppm(ignitions_lpp_unmarked ~ voltage + linim_canopy_height_m, eps = 609.6,nd = NULL)
-
-### The outputs of this model are in units of feet because of the CRS used
-#fit <- lppm(ignitions_lpp_unmarked ~ voltage + linim_canopy_height, eps=2000, nd=NULL)
 print(summary(fit))
 
 
@@ -112,7 +98,7 @@ plot_intensity <- function(x, file, title) {
   
   par(mar = c(1, 1, 2.5, 6), xaxs = "i", yaxs = "i")
   
-  plot(x,
+  plot(x* 1000,
     col = viridis(256),
     ribbon = TRUE,
     main = title,
@@ -137,7 +123,6 @@ plot_intensity <- function(x, file, title) {
 }
 
 plot_intensity(lambda, "lppm_fitted.png","Fitted intensity")
-plot_intensity(log_lambda,"lppm_fitted_log_intensity_map_600_meter.png","Log fitted intensity")
 
 ### 8) Check residuals
 

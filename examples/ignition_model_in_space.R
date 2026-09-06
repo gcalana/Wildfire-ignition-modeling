@@ -10,7 +10,7 @@ start <- Sys.time()
 ### 1) Read data
 back_ign = st_read("../analysis_data/ignition_data/background_igns_since_1998.shp")
 
-### Uncomment this if you want analysis in units of meter
+### Change to units of meter
 crs_meters <- "EPSG:26942"
 back_ign <- st_transform(back_ign, crs_meters)
 
@@ -26,7 +26,7 @@ y_ign <- ign_coordinates[, "Y"]
 ### Sonoma County boundry 
 region_boundary <- st_read('../analysis_data/county_boundary/BND_CNTY_land.shp')
 
-### Uncomment this if you want analysis in units of meter
+### Change to units of meter
 region_boundary <- st_transform(region_boundary, crs_meters)
 
 # Inspect the geometry type
@@ -38,34 +38,22 @@ W <- county_window
 r_fuel <-raster::raster("../analysis_data/spatial_covariates/fuel_grouped_2226.tif")
 
 # Only do this when you know the raster is actually EPSG:2226
-if (is.na(raster::crs(r_fuel))) {
-  raster::crs(r_fuel) <- st_crs(2226)$wkt
-}
+if (is.na(raster::crs(r_fuel))) {raster::crs(r_fuel) <- st_crs(2226)$wkt}
 
-### Uncomment this if you want analysis in units of meter
-r_fuel_m <- raster::projectRaster(
-  r_fuel,
-  crs = sf::st_crs(crs_meters)$wkt,
-  method = "ngb"
-)
+### Change to in units of meter
+r_fuel_m <- raster::projectRaster(r_fuel, crs = sf::st_crs(crs_meters)$wkt,
+  method = "ngb")
 
-## Road distance data
+## Road distance data (this was created in units of meter by the author)
 road_distance <- readRDS("../analysis_data/spatial_covariates/major_road_dist_fine_res_10_m.rds")
-road_lt_30 <- eval.im(road_distance < 30)
+road_lt_60 <- eval.im(road_distance < 60)
 
 ### 2) Create point pattern in space
 ignitions_pp <- ppp(x_ign, y_ign, window = county_window)
-plot(road_lt_30)
-plot(ignitions_pp, add=TRUE, pch=16, cex=0.5)
 
 
-### eps = 2000 means dummy points will be spaced 2000 ft in x and y direction
 ### Units come from the crs. Make sure all the data is the same CRS to track units
-
-### Uncomment this if you want analysis in units of feet
-#Q <- quadscheme(data = ignitions_pp, method = "grid", eps = 2000)
-
-### Uncomment this if you want analysis in units of meter
+### Units of meter. eps = 609.6 means dummy points will be spaced 609.6 meters in x and y direction
 Q <- quadscheme(data = ignitions_pp, method = "grid", eps = 609.6)
 
 ### 3) Function to make raster files into im objects. Provided by: Adrian Baddeley
@@ -81,10 +69,7 @@ raster2im <- function(X) {
 }
 
 ### Now convert to im
-### Uncomment this if you want analysis in units of feet
-#m_fuel <- raster2im(r_fuel)
-
-### Uncomment this if you want analysis in units of meter
+### Units of meter
 m_fuel <- raster2im(r_fuel_m)
 ### Make fuel a categorical covariate with the baseline fuel = grass
 ### Fuel code labels:
@@ -102,13 +87,13 @@ fuel_cat_covariate <- eval.im(factor(m_fuel, levels = fuel_levels))
 
 ### 4) Fit Poisson Point Process Model
 ### The outputs of this model are in units of the CRS used
-fit <- ppm(Q ~  fuel_cat_covariate + road_lt_30)
+fit <- ppm(Q ~  fuel_cat_covariate + road_lt_60)
 print(summary(fit))
 
 
 ### 5) Plot intensity map
 lambda <- predict(fit, dimyx=3000)
-plot(lambda , col = viridis(256), ribbon = TRUE, main = "Intensity map", box = FALSE,
+plot(lambda * 1e6, col = rev(viridis(256)), ribbon = TRUE, main = "Intensity map", box = FALSE,
   axes = TRUE,      # keep legend tick labels
   xaxt = "n",       # remove x-axis labels
   yaxt = "n",       # remove y-axis labels
@@ -118,8 +103,6 @@ plot(lambda , col = viridis(256), ribbon = TRUE, main = "Intensity map", box = F
 
 
 sigma0 <- bw.ppl(ignitions_pp)  
-plot(sigma0)
-sigma1 <- bw.diggle(ignitions_pp)
 
 ### 6) Check the residual map
 res_1 <- residuals(fit, type = "raw")
@@ -127,7 +110,7 @@ print(res_1)
 ### Uncomment and input file path to save image
 #png("ppm_raw_residuals_test_f_1.png", width = 2400, height = 2000, res = 300, type = "cairo")
 #par(mar = c(1, 1, 2.5, 6.5), xaxs = "i", yaxs = "i")
-plot(Smooth(res_1, sigma = 974, dimyx = 3000), 
+plot(Smooth(res_1*1e6, sigma = 974, dimyx = 3000), 
      main = "Raw residuals", 
      box = FALSE, 
      axes = TRUE, 

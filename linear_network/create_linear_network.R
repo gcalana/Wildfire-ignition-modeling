@@ -25,10 +25,6 @@ power_lines_data <- rbind(feeder_lines_data, transmission_lines_data)
 
 
 # Make sure we are in the correct CRS
-## Uncomment to have the desired CRS
-### EPSG: 2226 is units of feet
-#power_lines_data <- st_transform(power_lines_data, st_crs('EPSG:2226'))
-
 ### EPSG: 26942 is units of meter
 power_lines_data <- st_transform(power_lines_data, st_crs("EPSG:26942"))
 
@@ -47,17 +43,12 @@ class(powerlines_sp)
 powerlines_sf <- st_as_sf(powerlines_sp)
 powerlines_sf <- st_cast(powerlines_sf, "MULTILINESTRING")  # safe for line data
 
-class(powerlines_sf)
-
 # 2) Convert SpatialLines to Linear Network (linnet)
 powerlines_psp <- as.psp(powerlines_sf)  # Convert to spatstat psp format
 plot(powerlines_psp, main = 'Linear Network')
 
 # 3) Create linnet object representing the network
 # Check with Sparse TRUE = More efficient for large dataset
-## If using units of feet eps = 0.05
-## If using units of meter eps = 0.01524
-#power_lines_LL <- as.linnet(powerlines_psp, eps=0.05, sparse=TRUE) # Takes ~ 60 minutes to run
 power_lines_LL <- as.linnet(powerlines_psp, eps=0.01524, sparse=TRUE) # Takes ~ 60 minutes to run
 
 # Check
@@ -65,5 +56,12 @@ print(power_lines_LL)
 plot(power_lines_LL)
 
 # Save the linear network to avoid creating it everytime you run the model.
-#saveRDS(power_lines_LL, file = "../analysis_data/infrastructure_data/sonoma_linear_network_eps_005.rds")
 saveRDS(power_lines_LL, file = "../analysis_data/infrastructure_data/sonoma_linear_network_eps_001524_m.rds")
+
+
+
+
+
+
+
+
