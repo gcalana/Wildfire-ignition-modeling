@@ -135,12 +135,6 @@ print(integral(res_1, county_window))
 ### 7) Simulate ignitions in space
 sims <- simulate(fit, nsim = 5, drop = FALSE)
 
-
-plot(road_lt_30, add=TRUE)
-plot(sims[[2]], pch=16, cex=1, add=TRUE)
-
-plot(sims[[2]], pch=16, cex=1)
-
 for (i in seq_along(sims)) {
   sim <- sims[[i]]
   coords_i <- as.data.frame(coords(sim))

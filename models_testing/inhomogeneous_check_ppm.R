@@ -110,5 +110,5 @@ env_g <- envelope(
   global = TRUE
 )
 
-
+plot(env_g)
 
