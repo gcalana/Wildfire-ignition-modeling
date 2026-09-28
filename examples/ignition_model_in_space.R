@@ -133,7 +133,7 @@ legend(
 print(integral(res_1, county_window))
 
 ### 7) Simulate ignitions in space
-sims <- simulate(fit, nsim = 5, drop = FALSE)
+sims <- simulate(fit, nsim = 3, drop = FALSE)
 
 for (i in seq_along(sims)) {
   sim <- sims[[i]]

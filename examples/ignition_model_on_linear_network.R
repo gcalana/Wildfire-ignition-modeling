@@ -156,7 +156,7 @@ abline(h = 0, lty = 2, lwd = 1)
 
 ### 9) Simulate ignitions along the linear network
 
-sims <- simulate(fit, nsim = 10, drop = FALSE)
+sims <- simulate(fit, nsim = 5, drop = FALSE)
 
 for (i in seq_along(sims)) {
   sim <- sims[[i]]
