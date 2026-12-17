@@ -1,16 +1,16 @@
 # Wildfire-ignition-modeling
 
-This repository contains functions to predict wildfire ignitions in space and time. This repository represents the code used in the Spatial and temporal wildfire ignition prediction models by means of Parametric Poisson Point Process paper.
+This repository contains functions to simulate wildfire ignitions in space and time. This repository represents the code used in the Regional utility and non-utility wildfire ignition models across space and time paper (https://doi.org/10.21203/rs.3.rs-10978797/v1).
 
 ## Repository organization
 
 This repository is organized into several folders:
 
 1. `analysis_data`: Contains all the data used for the manuscript analysis. All of this data is from Sonoma County, the case study used to calibrate the model in the paper.
-2. `linear_network`: Contains a script that creates a linear network from spatial data of power-line systems as a linnet object for spatial Point Process Analysis using the R package spatstats.
-3. `models_testing`: Contains all the different models tested for utility and non-utility ignitions.
+2. `linear_network`: Contains a script that creates a linear network from spatial data of power-line systems as a linnet object for spatial point process analysis on linear networks using the R package spatstats.
+3. `models_testing`: Contains all the different models tested for utility and non-utility ignitions in space and time.
 4. `space_time_independence_check`: Contains the scripts that perform a Likelihood Ratio test to justify the space and time independence.
-5. `examples`: Contains the final model scripts to do a spatial Poisson Point Process analysis of wildfire ignitions across a linear network or space, as well as a Negative Binomial Regression example of ignition days. These scripts also provide examples on how to simulate potential ignitions in space and time.
+5. `examples`: Contains the final model scripts to do a spatial Poisson point process analysis of wildfire ignitions across a linear network or space, as well as a Negative Binomial Regression model of ignition days. These scripts also provide examples on how to simulate ignitions in space and time.
 
 ## Installation
 
