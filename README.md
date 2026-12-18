@@ -40,26 +40,27 @@ Once the environment is set up, activated, and the R packages are installed, you
 
 The complete analysis follows the sequential workflow:
 ### 1. Generate a linear network
-- Create the linear networking using the `create_linear_network.R` script.
+- Create the linear network using the `create_linear_network.R` script.
 
-### 2. Spatial wildfire ignition model by means of Poisson Point Process analysis on a linear network
-- Run `ignition_model_on_linear_network.R` script. 
+### 2. Spatial wildfire ignition model by means of Poisson point process analysis on a linear network
+- Run `ignition_model_on_linear_network.R` script in the examples folder. 
 
 *Computationally intensive steps designed for HPC clusters - may require significant resources for full dataset analysis.*
 
 ### 3. Spatial wildfire ignition model by means of Poisson Point Process analysis in space
-- Run `ignition_model_in_space.R` script. 
+- Run `ignition_model_in_space.R` script in the examples folder. 
 
 ### 4. Temporal wildfire ignition model by means of Negative Binomial Regression
-- Run `poisson_ignition_model_daily.ipynb` notebook.
+- Run `poisson_ignition_model_daily.ipynb` notebook in the example folder.
 
-### 5. Couple the spatial and temporal models
-- Run `ign_sim_couple_space time.ipynb` notebook.
+### 5. Couple the spatial and temporal models and simulate wildfire ignition locations and days
+- Run `ign_sim_couple_space time.ipynb` notebook in the example folder.
 
 
 ## Citation
 
 If you use this work, please cite:
+Calna Somoza, Gabriela, Neetesh Sharma, and Jack W. Baker. "Regional utility and non-utility wildfire ignition models across space and time." (2026)
 
 ## Contact
 Gabriela Calana Somoza, Stanford University, gcalana@stanford.edu
