@@ -38,7 +38,7 @@ Once the environment is set up, activated, and the R packages are installed, you
 
 ## Running workflow
 
-The complete analysis follows the sequential workflow:
+The proposed wildfire ignition model follows the sequential workflow:
 ### 1. Generate a linear network
 - Create the linear network using the `create_linear_network.R` script.
 
