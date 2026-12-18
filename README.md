@@ -6,7 +6,7 @@ This repository contains functions to simulate wildfire ignitions in space and t
 
 This repository is organized into several folders:
 
-1. `analysis_data`: Contains all the data used for the manuscript analysis. All of this data is from Sonoma County, the case study used to calibrate the model in the paper.
+1. `analysis_data`: Contains all the data used for the manuscript analysis. All of this data is from Sonoma County, the case study used to calibrate the model in the manuscript.
 2. `linear_network`: Contains a script that creates a linear network from spatial data of power-line systems as a linnet object for spatial point process analysis on linear networks using the R package spatstats.
 3. `models_testing`: Contains all the different models tested for utility and non-utility ignitions in space and time.
 4. `space_time_independence_check`: Contains the scripts that perform a Likelihood Ratio test to justify the space and time independence.
