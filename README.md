@@ -60,7 +60,7 @@ The proposed wildfire ignition model follows the sequential workflow:
 ## Citation
 
 If you use this work, please cite:
-Calna Somoza, Gabriela, Neetesh Sharma, and Jack W. Baker. "Regional utility and non-utility wildfire ignition models across space and time." (2026)
+Calana Somoza, Gabriela, Neetesh Sharma, and Jack W. Baker. "Regional utility and non-utility wildfire ignition models across space and time." (2026)
 
 ## Contact
 Gabriela Calana Somoza, Stanford University, gcalana@stanford.edu
