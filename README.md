@@ -1,6 +1,6 @@
 # Wildfire-ignition-modeling
 
-This repository contains functions to simulate wildfire ignitions in space and time. This repository represents the code used in the Regional utility and non-utility wildfire ignition models across space and time paper (https://doi.org/10.21203/rs.3.rs-10978797/v1).
+This repository contains functions to simulate wildfire ignitions in space and time. This repository represents the code used in the Regional utility and non-utility wildfire ignition models across space and time manuscript (https://doi.org/10.21203/rs.3.rs-10978797/v1).
 
 ## Repository organization
 
